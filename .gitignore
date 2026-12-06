@@ -1,0 +1,8 @@
+client/*/client-config.json
+client/*/client-config.psd1
+client/*/.valheim-sync-state.json
+server/runtime-feed/**
+!server/runtime-feed/.gitkeep
+**/__pycache__/
+*.py[cod]
+*.tmp

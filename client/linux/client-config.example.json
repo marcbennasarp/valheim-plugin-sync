@@ -1,0 +1,6 @@
+{
+  "base_url": "http://your-public-hostname.example/valheim",
+  "plugins_path": "/home/PLAYER/.config/r2modmanPlus-local/Valheim/profiles/PROFILE/BepInEx/plugins",
+  "game_executable": "/home/PLAYER/.local/share/Steam/steamapps/common/Valheim/valheim.x86_64",
+  "steam_app_id": "892970"
+}

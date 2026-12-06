@@ -1,0 +1,65 @@
+services:
+  plugin-sync:
+    image: python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+    container_name: valheim-plugin-sync
+    restart: unless-stopped
+    command: ["python3", "/feed_server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    ports:
+      - "${PLUGIN_SYNC_PORT:-8088}:8088"
+    volumes:
+      - ./plugin-sync/manifest:/feed:ro
+      - ./plugin-sync/feed_server.py:/feed_server.py:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    user: "65534:65534"
+    init: true
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 32
+    ulimits:
+      nofile:
+        soft: 64
+        hard: 64
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,nodev
+    networks:
+      - feed-isolated
+
+  plugin-sync-publisher:
+    image: python:3.14-alpine@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67
+    container_name: valheim-plugin-sync-publisher
+    restart: unless-stopped
+    network_mode: none
+    command: ["python3", "/watch_publish.py", "--plugins", "/plugins", "--output", "/feed"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./config/bepinex:/plugins:ro
+      - ./plugin-sync/manifest:/feed:rw
+      - ./plugin-sync/build_manifest.py:/build_manifest.py:ro
+      - ./plugin-sync/watch_publish.py:/watch_publish.py:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    user: "${PLUGIN_SYNC_UID:-0}:${PLUGIN_SYNC_GID:-0}"
+    init: true
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 32
+    ulimits:
+      nofile:
+        soft: 64
+        hard: 64
+    tmpfs:
+      - /tmp:size=8m,noexec,nosuid,nodev
+
+networks:
+  feed-isolated:
+    driver: bridge
